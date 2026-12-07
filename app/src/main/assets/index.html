@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toobit AI Trader</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101722;color:#fff;font-family:Tahoma,Arial,sans-serif}
+header{padding:24px 18px;background:#192536}
+h2{margin:0 0 8px;color:#55d6a0}
+p{color:#aab7c8}
+main{padding:18px}
+.card{background:#1b293a;border:1px solid #304158;border-radius:16px;padding:18px;margin-bottom:15px}
+.value{font-size:25px;font-weight:bold;margin-top:10px}
+.green{color:#55d6a0}
+.red{color:#ff7373}
+button{width:100%;padding:16px;border:0;border-radius:12px;font-size:16px;font-weight:bold;margin-top:10px}
+.start{background:#19a878;color:white}
+.stop{background:#bd4655;color:white}
+nav{display:flex;justify-content:space-around;padding:18px;background:#192536;color:#aab7c8}
+.small{font-size:13px;color:#9baabe}
+</style>
+</head>
+<body>
+<header>
+<h2>Toobit AI Trader</h2>
+ربات هوشمند معاملات آزمایشی
+<p>وضعیت اتصال: آزمایشی و آفلاین</p>
+</header>
+<main>
+<div class="card">
+<div>موجودی حساب آزمایشی</div>
+<div class="value">10,000 USDT</div>
+<p class="small">موجودی نمونه، بدون پول واقعی</p>
+</div>
+<div class="card">
+<div>سود و زیان امروز</div>
+<div class="value green">+ 0.00 USDT</div>
+</div>
+<div class="card">
+<div>وضعیت ربات</div>
+<div class="value" id="status">متوقف</div>
+<button class="start" id="toggle" onclick="toggleBot()">شروع ربات</button>
+</div>
+<div class="card">
+<h3>تنظیمات معاملات</h3>
+<p>بازار: Spot</p>
+<p>اهرم: بدون اهرم</p>
+<p>حالت: Paper Trading</p>
+</div>
+<div class="card">
+<h3>معاملات اخیر</h3>
+<p>هنوز معامله‌ای ثبت نشده است.</p>
+</div>
+<p class="small">نسخه نمایشی — فاقد اتصال زنده به صرافی Toobit</p>
+</main>
+<nav>
+<span>خانه</span><span>معاملات</span><span>تنظیمات</span>
+</nav>
+<script>
+let running=false;
+function toggleBot(){
+running=!running;
+document.getElementById('status').textContent=running?'فعال (نمایشی)':'متوقف';
+document.getElementById('toggle').textContent=running?'توقف ربات':'شروع ربات';
+document.getElementById('toggle').className=running?'stop':'start';
+}
+</script>
+</body>
+</html>
