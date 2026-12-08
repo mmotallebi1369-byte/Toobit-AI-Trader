@@ -1,72 +1,87 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#101722">
 <title>Toobit AI Trader</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#101722;color:#fff;font-family:Tahoma,Arial,sans-serif}
-header{padding:24px 18px;background:#192536}
-h2{margin:0 0 8px;color:#55d6a0}
-p{color:#aab7c8}
-main{padding:18px}
-.card{background:#1b293a;border:1px solid #304158;border-radius:16px;padding:18px;margin-bottom:15px}
-.value{font-size:25px;font-weight:bold;margin-top:10px}
-.green{color:#55d6a0}
-.red{color:#ff7373}
-button{width:100%;padding:16px;border:0;border-radius:12px;font-size:16px;font-weight:bold;margin-top:10px}
-.start{background:#19a878;color:white}
-.stop{background:#bd4655;color:white}
-nav{display:flex;justify-content:space-around;padding:18px;background:#192536;color:#aab7c8}
-.small{font-size:13px;color:#9baabe}
+*{box-sizing:border-box}body{margin:0;background:#101722;color:#f4f7fb;font-family:Tahoma,Arial,sans-serif}
+header{padding:25px 20px;background:#192536;border-bottom:1px solid #30445d}
+h1{margin:0 0 10px;color:#55d6a0;font-size:27px}header p,.muted{color:#aab7c8;line-height:1.9}
+main{padding:16px;max-width:720px;margin:auto}.card{background:#1b293a;border:1px solid #34465c;border-radius:22px;padding:22px;margin:16px 0}
+h2{font-size:20px;margin:0 0 18px}.price{font-size:30px;font-weight:bold;direction:ltr;text-align:right;margin:12px 0;color:#55d6a0}
+select,button{font:inherit;border:0;border-radius:12px;padding:14px;width:100%;margin-top:10px}
+select{background:#101722;color:#fff;border:1px solid #52647a}
+button{background:#19a878;color:white;font-weight:bold}.secondary{background:#34465c}
+.status{font-size:14px;color:#aab7c8;line-height:1.9}.error{color:#ff8585}.ok{color:#55d6a0}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
+footer{text-align:center;color:#8999ad;padding:20px;font-size:12px}
 </style>
 </head>
 <body>
 <header>
-<h2>Toobit AI Trader</h2>
-ربات هوشمند معاملات آزمایشی
-<p>وضعیت اتصال: آزمایشی و آفلاین</p>
+<h1>Toobit AI Trader</h1>
+<div>نمایش قیمت زنده بازار اسپات</div>
+<p>نسخه ۰٫۲ — فقط دریافت داده؛ بدون ثبت سفارش</p>
 </header>
 <main>
-<div class="card">
-<div>موجودی حساب آزمایشی</div>
-<div class="value">10,000 USDT</div>
-<p class="small">موجودی نمونه، بدون پول واقعی</p>
+<section class="card">
+<h2>قیمت لحظه‌ای بازار</h2>
+<label for="symbol">انتخاب نماد معاملاتی</label>
+<select id="symbol">
+<option value="BTCUSDT">BTC / USDT</option>
+<option value="ETHUSDT">ETH / USDT</option>
+<option value="BNBUSDT">BNB / USDT</option>
+<option value="SOLUSDT">SOL / USDT</option>
+<option value="XRPUSDT">XRP / USDT</option>
+<option value="DOGEUSDT">DOGE / USDT</option>
+</select>
+<div id="price" class="price">— USDT</div>
+<div id="detail" class="status">برای دریافت قیمت، دکمه زیر را بزنید.</div>
+<div class="row">
+<button onclick="refreshPrice()">دریافت قیمت</button>
+<button class="secondary" onclick="toggleAuto()" id="autoBtn">به‌روزرسانی خودکار: خاموش</button>
 </div>
-<div class="card">
-<div>سود و زیان امروز</div>
-<div class="value green">+ 0.00 USDT</div>
-</div>
-<div class="card">
-<div>وضعیت ربات</div>
-<div class="value" id="status">متوقف</div>
-<button class="start" id="toggle" onclick="toggleBot()">شروع ربات</button>
-</div>
-<div class="card">
-<h3>تنظیمات معاملات</h3>
-<p>بازار: Spot</p>
-<p>اهرم: بدون اهرم</p>
-<p>حالت: Paper Trading</p>
-</div>
-<div class="card">
-<h3>معاملات اخیر</h3>
-<p>هنوز معامله‌ای ثبت نشده است.</p>
-</div>
-<p class="small">نسخه نمایشی — فاقد اتصال زنده به صرافی Toobit</p>
+<div id="message" class="status" aria-live="polite"></div>
+</section>
+<section class="card">
+<h2>وضعیت اتصال</h2>
+<div id="connection" class="status">هنوز درخواستی ارسال نشده است.</div>
+<p class="muted">اطلاعات از API عمومی Toobit دریافت می‌شود. برای این بخش API Key لازم نیست. این برنامه هنوز ربات معامله‌گر نیست و هیچ خرید یا فروشی انجام نمی‌دهد.</p>
+</section>
 </main>
-<nav>
-<span>خانه</span><span>معاملات</span><span>تنظیمات</span>
-</nav>
+<footer>Toobit AI Trader — حالت فقط خواندنی (Read-only)</footer>
 <script>
-let running=false;
-function toggleBot(){
-running=!running;
-document.getElementById('status').textContent=running?'فعال (نمایشی)':'متوقف';
-document.getElementById('toggle').textContent=running?'توقف ربات':'شروع ربات';
-document.getElementById('toggle').className=running?'stop':'start';
+let autoTimer=null;
+function onTickerResult(jsonText){
+  let data;
+  try{data=JSON.parse(jsonText)}catch(e){showError("پاسخ دریافتی قابل خواندن نیست.");return}
+  if(data.error){showError(data.error);return}
+  const n=Number(data.price);
+  if(!Number.isFinite(n)){showError("قیمت معتبر دریافت نشد.");return}
+  document.getElementById("price").textContent=n.toLocaleString("en-US",{maximumFractionDigits:10})+" USDT";
+  document.getElementById("detail").textContent="نماد: "+data.symbol+" | زمان دریافت: "+new Date(data.updatedAt).toLocaleTimeString("fa-IR");
+  document.getElementById("connection").innerHTML='<span class="ok">● اتصال موفق به Toobit</span>';
+  document.getElementById("message").textContent="قیمت با موفقیت به‌روزرسانی شد.";
 }
+function showError(msg){
+ document.getElementById("connection").innerHTML='<span class="error">● اتصال ناموفق</span>';
+ document.getElementById("message").innerHTML='<span class="error">'+escapeHtml(msg)+'</span>';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function refreshPrice(){
+ const symbol=document.getElementById("symbol").value;
+ document.getElementById("message").textContent="در حال دریافت اطلاعات از Toobit…";
+ if(window.Android && Android.getTicker) Android.getTicker(symbol,"onTickerResult");
+ else showError("پل ارتباطی برنامه در دسترس نیست. برنامه را یک‌بار ببندید و دوباره باز کنید.");
+}
+function toggleAuto(){
+ const btn=document.getElementById("autoBtn");
+ if(autoTimer){clearInterval(autoTimer);autoTimer=null;btn.textContent="به‌روزرسانی خودکار: خاموش";}
+ else{refreshPrice();autoTimer=setInterval(refreshPrice,15000);btn.textContent="به‌روزرسانی خودکار: روشن";}
+}
+document.getElementById("symbol").addEventListener("change",refreshPrice);
 </script>
 </body>
 </html>
