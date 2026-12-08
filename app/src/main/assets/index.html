@@ -1,87 +1,77 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<meta name="theme-color" content="#101722">
-<title>Toobit AI Trader</title>
+<html lang="fa" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101722"><title>Toobit AI Trader</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101722;color:#f4f7fb;font-family:Tahoma,Arial,sans-serif}
-header{padding:25px 20px;background:#192536;border-bottom:1px solid #30445d}
-h1{margin:0 0 10px;color:#55d6a0;font-size:27px}header p,.muted{color:#aab7c8;line-height:1.9}
-main{padding:16px;max-width:720px;margin:auto}.card{background:#1b293a;border:1px solid #34465c;border-radius:22px;padding:22px;margin:16px 0}
-h2{font-size:20px;margin:0 0 18px}.price{font-size:30px;font-weight:bold;direction:ltr;text-align:right;margin:12px 0;color:#55d6a0}
-select,button{font:inherit;border:0;border-radius:12px;padding:14px;width:100%;margin-top:10px}
-select{background:#101722;color:#fff;border:1px solid #52647a}
-button{background:#19a878;color:white;font-weight:bold}.secondary{background:#34465c}
-.status{font-size:14px;color:#aab7c8;line-height:1.9}.error{color:#ff8585}.ok{color:#55d6a0}
-.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
-footer{text-align:center;color:#8999ad;padding:20px;font-size:12px}
-</style>
-</head>
-<body>
-<header>
-<h1>Toobit AI Trader</h1>
-<div>نمایش قیمت زنده بازار اسپات</div>
-<p>نسخه ۰٫۲ — فقط دریافت داده؛ بدون ثبت سفارش</p>
-</header>
+*{box-sizing:border-box}body{margin:0;background:#101722;color:#f4f7fb;font-family:Tahoma,Arial}
+header{padding:22px 18px;background:#192536;border-bottom:1px solid #30445d}h1{margin:0 0 8px;color:#55d6a0;font-size:25px}
+header p,.muted{color:#aab7c8;line-height:1.8;font-size:12px}main{padding:14px;max-width:760px;margin:auto}
+.card{background:#1b293a;border:1px solid #34465c;border-radius:18px;padding:16px;margin:13px 0}
+h2{font-size:18px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.coin,.stat{background:#111d2b;border:1px solid #34465c;border-radius:13px;padding:12px;min-width:0}
+.head{display:flex;justify-content:space-between;gap:5px;font-weight:bold}.price{font-size:19px;color:#55d6a0;direction:ltr;text-align:right;margin:12px 0;overflow-wrap:anywhere}
+.signal{font-size:11px;padding:5px 7px;border-radius:8px;background:#34465c}.buy{background:#124b3c;color:#73e2b7}.sell{background:#542d36;color:#ffabb5}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat span{font-size:11px;color:#aab7c8}.stat b{display:block;font-size:18px;margin-top:6px;direction:ltr;text-align:right}
+button{width:100%;padding:12px;border:0;border-radius:11px;background:#19a878;color:white;font:bold 14px Tahoma;margin-top:9px}
+.secondary{background:#34465c}.danger{background:#753a45}.row{display:flex;gap:8px}.row>*{flex:1}
+.small{font-size:11px;color:#aab7c8;line-height:1.8}table{width:100%;border-collapse:collapse;font-size:11px}
+td,th{padding:8px 4px;text-align:right;border-bottom:1px solid #34465c}.ltr{direction:ltr;text-align:left}.good{color:#55d6a0}.bad{color:#ff929e}
+#status{font-size:12px;color:#aab7c8;line-height:1.8;margin-top:9px}footer{text-align:center;color:#8191a5;padding:18px;font-size:11px}
+@media(max-width:370px){.grid{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>Toobit AI Trader</h1><div>تحلیل بازار و معاملات آزمایشی اسپات</div>
+<p>نسخه ۰٫۳ | فقط Paper Trading — بدون سفارش واقعی</p></header>
 <main>
-<section class="card">
-<h2>قیمت لحظه‌ای بازار</h2>
-<label for="symbol">انتخاب نماد معاملاتی</label>
-<select id="symbol">
-<option value="BTCUSDT">BTC / USDT</option>
-<option value="ETHUSDT">ETH / USDT</option>
-<option value="BNBUSDT">BNB / USDT</option>
-<option value="SOLUSDT">SOL / USDT</option>
-<option value="XRPUSDT">XRP / USDT</option>
-<option value="DOGEUSDT">DOGE / USDT</option>
-</select>
-<div id="price" class="price">— USDT</div>
-<div id="detail" class="status">برای دریافت قیمت، دکمه زیر را بزنید.</div>
-<div class="row">
-<button onclick="refreshPrice()">دریافت قیمت</button>
-<button class="secondary" onclick="toggleAuto()" id="autoBtn">به‌روزرسانی خودکار: خاموش</button>
-</div>
-<div id="message" class="status" aria-live="polite"></div>
-</section>
-<section class="card">
-<h2>وضعیت اتصال</h2>
-<div id="connection" class="status">هنوز درخواستی ارسال نشده است.</div>
-<p class="muted">اطلاعات از API عمومی Toobit دریافت می‌شود. برای این بخش API Key لازم نیست. این برنامه هنوز ربات معامله‌گر نیست و هیچ خرید یا فروشی انجام نمی‌دهد.</p>
-</section>
-</main>
-<footer>Toobit AI Trader — حالت فقط خواندنی (Read-only)</footer>
+<section class="card"><h2>حساب آزمایشی</h2><div class="stats">
+<div class="stat"><span>موجودی نقدی</span><b id="cash">1,000.00 USDT</b></div>
+<div class="stat"><span>ارزش کل حساب</span><b id="equity">1,000.00 USDT</b></div>
+<div class="stat"><span>سود/زیان بسته‌شده</span><b id="realized">0.00 USDT</b></div>
+<div class="stat"><span>سود/زیان موقعیت‌های باز</span><b id="unrealized">0.00 USDT</b></div></div>
+<p class="muted">سرمایه مجازی: ۱۰۰۰ تتر | سقف هر خرید: ۱۰۰ تتر | حد ضرر آزمایشی: ۲٪ | کارمزد در این نسخه محاسبه نمی‌شود.</p>
+<div class="row"><button onclick="refreshAll()">تحلیل هر ۶ ارز</button><button class="secondary" id="auto" onclick="toggleAuto()">خودکار: خاموش</button></div><div id="status">برای شروع تحلیل دکمه را بزنید.</div></section>
+<section class="card"><h2>بازارها و سیگنال‌ها</h2><div class="grid" id="coins"></div>
+<p class="muted">قواعد آزمایشی: کندل ۱۵ دقیقه‌ای، EMA 9/21 و RSI 14. خرید هنگام تقاطع صعودی و RSI بین ۵۰ تا ۷۰؛ خروج هنگام تقاطع نزولی، RSI بالای ۷۵ یا فعال‌شدن حد ضرر ۲٪. این استراتژی ساده است، هوش مصنوعی آموزش‌دیده نیست و تضمین سود ندارد.</p></section>
+<section class="card"><h2>موقعیت‌های باز</h2><div id="positions" class="small">هنوز موقعیت بازی وجود ندارد.</div></section>
+<section class="card"><h2>تاریخچه معاملات</h2><div id="history" class="small">هنوز معامله‌ای ثبت نشده است.</div>
+<div class="row"><button class="secondary" onclick="exportData()">خروجی تاریخچه</button><button class="danger" onclick="resetPaper()">بازنشانی حساب</button></div></section>
+</main><footer>آموزشی و آزمایشی؛ هیچ سفارش واقعی ارسال نمی‌شود.</footer>
 <script>
-let autoTimer=null;
-function onTickerResult(jsonText){
-  let data;
-  try{data=JSON.parse(jsonText)}catch(e){showError("پاسخ دریافتی قابل خواندن نیست.");return}
-  if(data.error){showError(data.error);return}
-  const n=Number(data.price);
-  if(!Number.isFinite(n)){showError("قیمت معتبر دریافت نشد.");return}
-  document.getElementById("price").textContent=n.toLocaleString("en-US",{maximumFractionDigits:10})+" USDT";
-  document.getElementById("detail").textContent="نماد: "+data.symbol+" | زمان دریافت: "+new Date(data.updatedAt).toLocaleTimeString("fa-IR");
-  document.getElementById("connection").innerHTML='<span class="ok">● اتصال موفق به Toobit</span>';
-  document.getElementById("message").textContent="قیمت با موفقیت به‌روزرسانی شد.";
+const SYMBOLS=["BTCUSDT","ETHUSDT","BNBUSDT","SOLUSDT","XRPUSDT","DOGEUSDT"];
+const NAME={BTCUSDT:"BTC",ETHUSDT:"ETH",BNBUSDT:"BNB",SOLUSDT:"SOL",XRPUSDT:"XRP",DOGEUSDT:"DOGE"};
+const MAX_TRADE=100,STOP=0.02,START=1000;
+let market={},timer=null,busy=false;
+function load(){try{let p=JSON.parse(localStorage.getItem("paper03"));if(p&&typeof p.cash==="number"&&p.positions&&Array.isArray(p.history))return p}catch(e){}return{cash:START,realized:0,positions:{},history:[]}}
+let paper=load();
+const fmt=(n,d=2)=>Number(n||0).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+function save(){localStorage.setItem("paper03",JSON.stringify(paper))}
+function makeCards(){document.getElementById("coins").innerHTML=SYMBOLS.map(s=>`<div class="coin"><div class="head"><span>${NAME[s]} / USDT</span><span id="sig-${s}" class="signal">در انتظار</span></div><div id="price-${s}" class="price">— USDT</div><div id="ind-${s}" class="small">در انتظار کندل</div></div>`).join("")}
+function ema(a,n){let k=2/(n+1),v=a[0],o=[v];for(let i=1;i<a.length;i++){v=a[i]*k+v*(1-k);o.push(v)}return o}
+function rsi(a,n=14){if(a.length<=n)return 50;let g=0,l=0;for(let i=1;i<=n;i++){let d=a[i]-a[i-1];if(d>0)g+=d;else l-=d}g/=n;l/=n;for(let i=n+1;i<a.length;i++){let d=a[i]-a[i-1];g=(g*(n-1)+Math.max(d,0))/n;l=(l*(n-1)+Math.max(-d,0))/n}return l===0?100:100-100/(1+g/l)}
+function request(method,args,cb){return new Promise((resolve,reject)=>{if(!window.Android||!Android[method]){reject(Error("پل ارتباطی برنامه در دسترس نیست؛ APK جدید را نصب کنید."));return}window[cb]=txt=>{delete window[cb];try{let x=JSON.parse(txt);x.error?reject(Error(x.error)):resolve(x)}catch(e){reject(e)}};if(method==="getTicker")Android.getTicker(args[0],cb);else Android.getKlines(args[0],"15m",100,cb)})}
+async function refreshOne(s){
+ let t=await request("getTicker",[s],"ticker_"+s);market[s]=market[s]||{};market[s].price=Number(t.price);
+ let k=await request("getKlines",[s],"klines_"+s),a=k.candles.map(Number);
+ if(a.length<30)throw Error("کندل کافی دریافت نشد");
+ let e9=ema(a,9),e21=ema(a,21),i=a.length-1,r=rsi(a);
+ let sig="HOLD",why="بدون سیگنال";
+ if(e9[i-1]<=e21[i-1]&&e9[i]>e21[i]&&r>=50&&r<=70){sig="BUY";why="تقاطع صعودی EMA"}
+ else if(e9[i-1]>=e21[i-1]&&e9[i]<e21[i]){sig="SELL";why="تقاطع نزولی EMA"}
+ else if(r>75){sig="SELL";why="RSI بالاتر از ۷۵"}
+ market[s]={...market[s],signal:sig,rsi:r,ema9:e9[i],ema21:e21[i],why};
+ if(paper.positions[s]){
+  let p=paper.positions[s];
+  if(market[s].price<=p.entry*(1-STOP)){sell(s,"حد ضرر ۲٪")}
+  else if(sig==="SELL"){sell(s,why)}
+ }else if(sig==="BUY"){buy(s,Math.min(MAX_TRADE,paper.cash))}
+ renderCoin(s);renderPaper()
 }
-function showError(msg){
- document.getElementById("connection").innerHTML='<span class="error">● اتصال ناموفق</span>';
- document.getElementById("message").innerHTML='<span class="error">'+escapeHtml(msg)+'</span>';
-}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function refreshPrice(){
- const symbol=document.getElementById("symbol").value;
- document.getElementById("message").textContent="در حال دریافت اطلاعات از Toobit…";
- if(window.Android && Android.getTicker) Android.getTicker(symbol,"onTickerResult");
- else showError("پل ارتباطی برنامه در دسترس نیست. برنامه را یک‌بار ببندید و دوباره باز کنید.");
-}
-function toggleAuto(){
- const btn=document.getElementById("autoBtn");
- if(autoTimer){clearInterval(autoTimer);autoTimer=null;btn.textContent="به‌روزرسانی خودکار: خاموش";}
- else{refreshPrice();autoTimer=setInterval(refreshPrice,15000);btn.textContent="به‌روزرسانی خودکار: روشن";}
-}
-document.getElementById("symbol").addEventListener("change",refreshPrice);
-</script>
-</body>
-</html>
+function renderCoin(s){let m=market[s];if(!m)return;document.getElementById("price-"+s).textContent=fmt(m.price,m.price<1?6:2)+" USDT";let el=document.getElementById("sig-"+s);el.textContent=m.signal==="BUY"?"خرید آزمایشی":m.signal==="SELL"?"خروج آزمایشی":"بدون سیگنال";el.className="signal "+(m.signal==="BUY"?"buy":m.signal==="SELL"?"sell":"");document.getElementById("ind-"+s).textContent=`RSI ${fmt(m.rsi,1)} | EMA9 ${fmt(m.ema9,4)} | EMA21 ${fmt(m.ema21,4)} | ${m.why}`}
+function buy(s,amount){if(amount<5||paper.cash<amount)return;let price=market[s].price,qty=amount/price;paper.cash-=amount;paper.positions[s]={qty,entry:price,cost:amount,time:Date.now()};paper.history.unshift({time:Date.now(),symbol:s,side:"خرید آزمایشی",price,amount,pnl:0,note:"سیگنال EMA/RSI"});save()}
+function sell(s,note){let p=paper.positions[s],price=market[s]?.price;if(!p||!price)return;let amount=p.qty*price,pnl=amount-p.cost;paper.cash+=amount;paper.realized+=pnl;delete paper.positions[s];paper.history.unshift({time:Date.now(),symbol:s,side:"فروش آزمایشی",price,amount,pnl,note});save()}
+function renderPaper(){let val=0,un=0,rows=[];for(let [s,p] of Object.entries(paper.positions)){let price=market[s]?.price||p.entry,v=p.qty*price,pnl=v-p.cost;val+=v;un+=pnl;rows.push(`<tr><td>${NAME[s]}</td><td class="ltr">${fmt(p.entry,4)}</td><td class="ltr">${fmt(price,4)}</td><td class="ltr ${pnl>=0?"good":"bad"}">${fmt(pnl)}</td></tr>`)}document.getElementById("cash").textContent=fmt(paper.cash)+" USDT";document.getElementById("equity").textContent=fmt(paper.cash+val)+" USDT";document.getElementById("realized").textContent=fmt(paper.realized)+" USDT";document.getElementById("unrealized").textContent=fmt(un)+" USDT";document.getElementById("positions").innerHTML=rows.length?`<table><tr><th>ارز</th><th>ورود</th><th>قیمت</th><th>سود/زیان</th></tr>${rows.join("")}</table>`:"هنوز موقعیت بازی وجود ندارد.";let h=paper.history.slice(0,25);document.getElementById("history").innerHTML=h.length?`<table><tr><th>زمان</th><th>ارز</th><th>عملیات</th><th>مبلغ</th><th>P/L</th></tr>${h.map(x=>`<tr><td>${new Date(x.time).toLocaleTimeString("fa-IR")}</td><td>${NAME[x.symbol]}</td><td>${x.side}</td><td class="ltr">${fmt(x.amount)}</td><td class="ltr ${x.pnl>=0?"good":"bad"}">${fmt(x.pnl)}</td></tr>`).join("")}</table>`:"هنوز معامله‌ای ثبت نشده است."}
+async function refreshAll(){if(busy)return;busy=true;let errors=[];document.getElementById("status").textContent="در حال دریافت قیمت و کندل و تحلیل ۶ بازار…";for(let s of SYMBOLS){try{await refreshOne(s)}catch(e){errors.push(NAME[s]+": "+e.message)}}renderPaper();document.getElementById("status").textContent=errors.length?"خطا در برخی بازارها: "+errors.join(" | "):"تحلیل هر شش بازار انجام شد — "+new Date().toLocaleTimeString("fa-IR");busy=false}
+function toggleAuto(){let b=document.getElementById("auto");if(timer){clearInterval(timer);timer=null;b.textContent="خودکار: خاموش"}else{refreshAll();timer=setInterval(refreshAll,60000);b.textContent="خودکار: روشن (۶۰ ثانیه)"}}
+function resetPaper(){if(!confirm("حساب و تاریخچه آزمایشی پاک شود و موجودی به ۱۰۰۰ تتر برگردد؟"))return;paper={cash:START,realized:0,positions:{},history:[]};save();renderPaper()}
+function exportData(){let blob=new Blob([JSON.stringify(paper,null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="paper-trading-history.json";a.click();URL.revokeObjectURL(u)}
+makeCards();renderPaper();
+</script></body></html>
