@@ -30,7 +30,7 @@ td,th{padding:8px 4px;text-align:right;border-bottom:1px solid #34465c}.ltr{dire
 <p class="muted">سرمایه مجازی: ۱۰۰۰ تتر | سقف هر خرید: ۱۰۰ تتر | حد ضرر آزمایشی: ۲٪ | کارمزد در این نسخه محاسبه نمی‌شود.</p>
 <div class="row"><button onclick="refreshAll()">تحلیل هر ۶ ارز</button><button class="secondary" id="auto" onclick="toggleAuto()">خودکار: خاموش</button></div><div id="status">برای شروع تحلیل دکمه را بزنید.</div></section>
 <section class="card"><h2>بازارها و سیگنال‌ها</h2><div class="grid" id="coins"></div>
-<p class="muted">قواعد آزمایشی: کندل ۱۵ دقیقه‌ای، EMA 9/21 و RSI 14. خرید هنگام تقاطع صعودی و RSI بین ۵۰ تا ۷۰؛ خروج هنگام تقاطع نزولی، RSI بالای ۷۵ یا فعال‌شدن حد ضرر ۲٪. این استراتژی ساده است، هوش مصنوعی آموزش‌دیده نیست و تضمین سود ندارد.</p></section>
+<p class="muted">قواعد آزمایشی: فقط کندل‌های بسته‌شده ۱۵ دقیقه‌ای، EMA 9/21 و RSI 14. خرید هنگام تقاطع صعودی و RSI بین ۵۰ تا ۷۰؛ خروج هنگام تقاطع نزولی، RSI بالای ۷۵ یا فعال‌شدن حد ضرر ۲٪. هر کندل فقط یک‌بار برای سیگنال بررسی می‌شود. این استراتژی ساده است، هوش مصنوعی آموزش‌دیده نیست و تضمین سود ندارد.</p></section>
 <section class="card"><h2>موقعیت‌های باز</h2><div id="positions" class="small">هنوز موقعیت بازی وجود ندارد.</div></section>
 <section class="card"><h2>تاریخچه معاملات</h2><div id="history" class="small">هنوز معامله‌ای ثبت نشده است.</div>
 <div class="row"><button class="secondary" onclick="exportData()">خروجی تاریخچه</button><button class="danger" onclick="resetPaper()">بازنشانی حساب</button></div></section>
@@ -42,6 +42,8 @@ const MAX_TRADE=100,STOP=0.02,START=1000;
 let market={},timer=null,busy=false;
 function load(){try{let p=JSON.parse(localStorage.getItem("paper03"));if(p&&typeof p.cash==="number"&&p.positions&&Array.isArray(p.history))return p}catch(e){}return{cash:START,realized:0,positions:{},history:[]}}
 let paper=load();
+// Migration for accounts created by v0.3: retain balances, positions and history.
+if(!paper.lastProcessed || typeof paper.lastProcessed!=="object") paper.lastProcessed={};
 const fmt=(n,d=2)=>Number(n||0).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
 function save(){localStorage.setItem("paper03",JSON.stringify(paper))}
 function makeCards(){document.getElementById("coins").innerHTML=SYMBOLS.map(s=>`<div class="coin"><div class="head"><span>${NAME[s]} / USDT</span><span id="sig-${s}" class="signal">در انتظار</span></div><div id="price-${s}" class="price">— USDT</div><div id="ind-${s}" class="small">در انتظار کندل</div></div>`).join("")}
@@ -50,19 +52,29 @@ function rsi(a,n=14){if(a.length<=n)return 50;let g=0,l=0;for(let i=1;i<=n;i++){
 function request(method,args,cb){return new Promise((resolve,reject)=>{if(!window.Android||!Android[method]){reject(Error("پل ارتباطی برنامه در دسترس نیست؛ APK جدید را نصب کنید."));return}window[cb]=txt=>{delete window[cb];try{let x=JSON.parse(txt);x.error?reject(Error(x.error)):resolve(x)}catch(e){reject(e)}};if(method==="getTicker")Android.getTicker(args[0],cb);else Android.getKlines(args[0],"15m",100,cb)})}
 async function refreshOne(s){
  let t=await request("getTicker",[s],"ticker_"+s);market[s]=market[s]||{};market[s].price=Number(t.price);
- let k=await request("getKlines",[s],"klines_"+s),a=k.candles.map(Number);
- if(a.length<30)throw Error("کندل کافی دریافت نشد");
- let e9=ema(a,9),e21=ema(a,21),i=a.length-1,r=rsi(a);
- let sig="HOLD",why="بدون سیگنال";
- if(e9[i-1]<=e21[i-1]&&e9[i]>e21[i]&&r>=50&&r<=70){sig="BUY";why="تقاطع صعودی EMA"}
- else if(e9[i-1]>=e21[i-1]&&e9[i]<e21[i]){sig="SELL";why="تقاطع نزولی EMA"}
- else if(r>75){sig="SELL";why="RSI بالاتر از ۷۵"}
- market[s]={...market[s],signal:sig,rsi:r,ema9:e9[i],ema21:e21[i],why};
+ let k=await request("getKlines",[s],"klines_"+s),a=k.candles.map(Number),times=(k.times||[]).map(Number);
+ if(a.length<30)throw Error("کندل بسته‌شده کافی دریافت نشد");
+ let e9=ema(a,9),e21=ema(a,21),i=a.length-1,r=rsi(a),candleId=String(times[i]||("fallback-"+i));
+ let isNewCandle=paper.lastProcessed[s]!==candleId;
+ let sig="HOLD",why="این کندل قبلاً بررسی شده است";
+ if(isNewCandle){
+  let bullishCross=e9[i-1]<=e21[i-1]&&e9[i]>e21[i];
+  let bearishCross=e9[i-1]>=e21[i-1]&&e9[i]<e21[i];
+  if(bullishCross&&r>=50&&r<=70){sig="BUY";why="تقاطع صعودی EMA و RSI مناسب؛ سیگنال خرید آزمایشی"}
+  else if(bullishCross){why=`تقاطع صعودی رخ داد، اما RSI برابر ${fmt(r,1)} خارج از محدوده خرید ۵۰ تا ۷۰ است`}
+  else if(bearishCross){sig="SELL";why="تقاطع نزولی EMA؛ سیگنال خروج آزمایشی"}
+  else if(r>75){sig="SELL";why="RSI بالاتر از ۷۵؛ سیگنال خروج آزمایشی"}
+  else if(e9[i]>e21[i]){why="تقاطع صعودی تازه‌ای در این کندل نیست؛ EMA9 بالاتر از EMA21 است"}
+  else{why="تقاطع صعودی تازه‌ای رخ نداده؛ EMA9 پایین‌تر از EMA21 است"}
+  paper.lastProcessed[s]=candleId;
+  save();
+ }
+ market[s]={...market[s],signal:sig,rsi:r,ema9:e9[i],ema21:e21[i],why,candleTime:times[i]||null};
  if(paper.positions[s]){
   let p=paper.positions[s];
   if(market[s].price<=p.entry*(1-STOP)){sell(s,"حد ضرر ۲٪")}
-  else if(sig==="SELL"){sell(s,why)}
- }else if(sig==="BUY"){buy(s,Math.min(MAX_TRADE,paper.cash))}
+  else if(isNewCandle&&sig==="SELL"){sell(s,why)}
+ }else if(isNewCandle&&sig==="BUY"){buy(s,Math.min(MAX_TRADE,paper.cash))}
  renderCoin(s);renderPaper()
 }
 function renderCoin(s){let m=market[s];if(!m)return;document.getElementById("price-"+s).textContent=fmt(m.price,m.price<1?6:2)+" USDT";let el=document.getElementById("sig-"+s);el.textContent=m.signal==="BUY"?"خرید آزمایشی":m.signal==="SELL"?"خروج آزمایشی":"بدون سیگنال";el.className="signal "+(m.signal==="BUY"?"buy":m.signal==="SELL"?"sell":"");document.getElementById("ind-"+s).textContent=`RSI ${fmt(m.rsi,1)} | EMA9 ${fmt(m.ema9,4)} | EMA21 ${fmt(m.ema21,4)} | ${m.why}`}
