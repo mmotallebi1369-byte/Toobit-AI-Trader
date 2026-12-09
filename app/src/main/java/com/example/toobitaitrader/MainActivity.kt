@@ -68,15 +68,23 @@ class MainActivity : Activity() {
                     val url = "https://api.toobit.com/quote/v1/klines?symbol=$s&interval=$interval&startTime=$start&endTime=$end&limit=$limit"
                     val rows = JSONArray(httpGet(url))
                     val closes = JSONArray()
-                    for (i in 0 until rows.length()) {
+                    val times = JSONArray()
+                    // To avoid using a still-forming 15-minute candle, deliberately
+                    // ignore the final row returned by the exchange.
+                    val completedRows = (rows.length() - 1).coerceAtLeast(0)
+                    for (i in 0 until completedRows) {
                         val candle = rows.optJSONArray(i) ?: continue
                         if (candle.length() > 4) {
                             val close = candle.optString(4).toDoubleOrNull()
-                            if (close != null) closes.put(close)
+                            val openTime = candle.optString(0).toLongOrNull()
+                            if (close != null && openTime != null) {
+                                closes.put(close)
+                                times.put(openTime)
+                            }
                         }
                     }
-                    if (closes.length() < 30) throw Exception("کندل کافی دریافت نشد.")
-                    JSONObject().put("candles", closes).toString()
+                    if (closes.length() < 30) throw Exception("کندل بسته‌شده کافی دریافت نشد.")
+                    JSONObject().put("candles", closes).put("times", times).toString()
                 } catch (e: Exception) { error(e.message ?: "دریافت کندل ناموفق بود.") }
                 deliver(callback, result)
             }
