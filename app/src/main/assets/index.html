@@ -20,7 +20,7 @@ td,th{padding:8px 4px;text-align:right;border-bottom:1px solid #34465c}.ltr{dire
 @media(max-width:370px){.grid{grid-template-columns:1fr}}
 </style></head><body>
 <header><h1>Toobit AI Trader</h1><div>تحلیل بازار و معاملات آزمایشی اسپات</div>
-<p>نسخه ۰٫۳ | فقط Paper Trading — بدون سفارش واقعی</p></header>
+<p>نسخه ۰٫۵ | فقط Paper Trading — بدون سفارش واقعی</p></header>
 <main>
 <section class="card"><h2>حساب آزمایشی</h2><div class="stats">
 <div class="stat"><span>موجودی نقدی</span><b id="cash">1,000.00 USDT</b></div>
@@ -30,7 +30,7 @@ td,th{padding:8px 4px;text-align:right;border-bottom:1px solid #34465c}.ltr{dire
 <p class="muted">سرمایه مجازی: ۱۰۰۰ تتر | سقف هر خرید: ۱۰۰ تتر | حد ضرر آزمایشی: ۲٪ | کارمزد در این نسخه محاسبه نمی‌شود.</p>
 <div class="row"><button onclick="refreshAll()">تحلیل هر ۶ ارز</button><button class="secondary" id="auto" onclick="toggleAuto()">خودکار: خاموش</button></div><div id="status">برای شروع تحلیل دکمه را بزنید.</div></section>
 <section class="card"><h2>بازارها و سیگنال‌ها</h2><div class="grid" id="coins"></div>
-<p class="muted">قواعد آزمایشی: فقط کندل‌های بسته‌شده ۱۵ دقیقه‌ای، EMA 9/21 و RSI 14. خرید هنگام تقاطع صعودی و RSI بین ۵۰ تا ۷۰؛ خروج هنگام تقاطع نزولی، RSI بالای ۷۵ یا فعال‌شدن حد ضرر ۲٪. هر کندل فقط یک‌بار برای سیگنال بررسی می‌شود. این استراتژی ساده است، هوش مصنوعی آموزش‌دیده نیست و تضمین سود ندارد.</p></section>
+<p class="muted">قواعد آزمایشی: فقط کندل‌های بسته‌شده ۱۵ دقیقه‌ای، EMA 9/21 و RSI 14. خرید وقتی EMA9 بالاتر از EMA21 باشد و RSI بین ۵۰ تا ۷۰ قرار بگیرد؛ لازم نیست تقاطع تازه‌ای رخ دهد. خروج هنگام تقاطع نزولی، RSI بالای ۷۵ یا فعال‌شدن حد ضرر ۲٪. فقط کندل بسته‌شده بررسی می‌شود و هر کندل فقط یک‌بار پردازش می‌شود. این استراتژی ساده است، هوش مصنوعی آموزش‌دیده نیست و تضمین سود ندارد.</p></section>
 <section class="card"><h2>موقعیت‌های باز</h2><div id="positions" class="small">هنوز موقعیت بازی وجود ندارد.</div></section>
 <section class="card"><h2>تاریخچه معاملات</h2><div id="history" class="small">هنوز معامله‌ای ثبت نشده است.</div>
 <div class="row"><button class="secondary" onclick="exportData()">خروجی تاریخچه</button><button class="danger" onclick="resetPaper()">بازنشانی حساب</button></div></section>
@@ -60,12 +60,12 @@ async function refreshOne(s){
  if(isNewCandle){
   let bullishCross=e9[i-1]<=e21[i-1]&&e9[i]>e21[i];
   let bearishCross=e9[i-1]>=e21[i-1]&&e9[i]<e21[i];
-  if(bullishCross&&r>=50&&r<=70){sig="BUY";why="تقاطع صعودی EMA و RSI مناسب؛ سیگنال خرید آزمایشی"}
-  else if(bullishCross){why=`تقاطع صعودی رخ داد، اما RSI برابر ${fmt(r,1)} خارج از محدوده خرید ۵۰ تا ۷۰ است`}
-  else if(bearishCross){sig="SELL";why="تقاطع نزولی EMA؛ سیگنال خروج آزمایشی"}
+  if(bearishCross){sig="SELL";why="تقاطع نزولی EMA؛ سیگنال خروج آزمایشی"}
   else if(r>75){sig="SELL";why="RSI بالاتر از ۷۵؛ سیگنال خروج آزمایشی"}
-  else if(e9[i]>e21[i]){why="تقاطع صعودی تازه‌ای در این کندل نیست؛ EMA9 بالاتر از EMA21 است"}
-  else{why="تقاطع صعودی تازه‌ای رخ نداده؛ EMA9 پایین‌تر از EMA21 است"}
+  else if(e9[i]>e21[i]&&r>=50&&r<=70){sig="BUY";why="EMA9 بالاتر از EMA21 و RSI در محدوده ۵۰ تا ۷۰؛ سیگنال خرید آزمایشی"}
+  else if(e9[i]>e21[i]&&r<50){why=`روند کوتاه‌مدت صعودی است، اما RSI برابر ${fmt(r,1)} و کمتر از ۵۰ است`}
+  else if(e9[i]>e21[i]&&r>70){why=`روند کوتاه‌مدت صعودی است، اما RSI برابر ${fmt(r,1)} و بالاتر از ۷۰ است`}
+  else{why="EMA9 بالاتر از EMA21 نیست؛ شرط روند صعودی خرید برقرار نیست"}
   paper.lastProcessed[s]=candleId;
   save();
  }
