@@ -4,86 +4,146 @@
 <meta name="theme-color" content="#101722"><title>Toobit AI Trader</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101722;color:#f4f7fb;font-family:Tahoma,Arial}
-header{padding:22px 18px;background:#192536;border-bottom:1px solid #30445d}h1{margin:0 0 8px;color:#55d6a0;font-size:25px}
-header p,.muted{color:#aab7c8;line-height:1.8;font-size:12px}main{padding:14px;max-width:760px;margin:auto}
-.card{background:#1b293a;border:1px solid #34465c;border-radius:18px;padding:16px;margin:13px 0}
-h2{font-size:18px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.coin,.stat{background:#111d2b;border:1px solid #34465c;border-radius:13px;padding:12px;min-width:0}
-.head{display:flex;justify-content:space-between;gap:5px;font-weight:bold}.price{font-size:19px;color:#55d6a0;direction:ltr;text-align:right;margin:12px 0;overflow-wrap:anywhere}
-.signal{font-size:11px;padding:5px 7px;border-radius:8px;background:#34465c}.buy{background:#124b3c;color:#73e2b7}.sell{background:#542d36;color:#ffabb5}
-.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat span{font-size:11px;color:#aab7c8}.stat b{display:block;font-size:18px;margin-top:6px;direction:ltr;text-align:right}
-button{width:100%;padding:12px;border:0;border-radius:11px;background:#19a878;color:white;font:bold 14px Tahoma;margin-top:9px}
+header{padding:20px 16px;background:#192536;border-bottom:1px solid #30445d}h1{margin:0 0 8px;color:#55d6a0;font-size:24px}
+header p,.muted{color:#aab7c8;line-height:1.8;font-size:12px}main{padding:12px;max-width:780px;margin:auto}
+.card{background:#1b293a;border:1px solid #34465c;border-radius:16px;padding:14px;margin:12px 0}
+h2{font-size:17px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.coin,.stat,.asset{background:#111d2b;border:1px solid #34465c;border-radius:12px;padding:10px;min-width:0}
+.head{display:flex;justify-content:space-between;gap:5px;font-weight:bold}.price{font-size:18px;color:#55d6a0;direction:ltr;text-align:right;margin:10px 0;overflow-wrap:anywhere}
+.signal{font-size:10px;padding:4px 6px;border-radius:7px;background:#34465c}.buy{background:#124b3c;color:#73e2b7}.sell{background:#542d36;color:#ffabb5}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat span{font-size:11px;color:#aab7c8}.stat b{display:block;font-size:17px;margin-top:6px;direction:ltr;text-align:right}
+button{width:100%;padding:11px;border:0;border-radius:10px;background:#19a878;color:white;font:bold 13px Tahoma;margin-top:8px}
 .secondary{background:#34465c}.danger{background:#753a45}.row{display:flex;gap:8px}.row>*{flex:1}
-.small{font-size:11px;color:#aab7c8;line-height:1.8}table{width:100%;border-collapse:collapse;font-size:11px}
-td,th{padding:8px 4px;text-align:right;border-bottom:1px solid #34465c}.ltr{direction:ltr;text-align:left}.good{color:#55d6a0}.bad{color:#ff929e}
+.small{font-size:11px;color:#aab7c8;line-height:1.8}table{width:100%;border-collapse:collapse;font-size:10px;display:block;overflow-x:auto;white-space:nowrap}
+td,th{padding:8px 5px;text-align:right;border-bottom:1px solid #34465c}.ltr{direction:ltr;text-align:left}.good{color:#55d6a0}.bad{color:#ff929e}
+input,select{width:100%;padding:10px;border-radius:9px;border:1px solid #465b73;background:#101d2b;color:#fff;font:13px Tahoma;margin-top:6px}
+label{font-size:12px;color:#c4d0df;display:block;margin-top:9px}.asset{display:flex;align-items:center;gap:8px;margin:6px 0}.asset input{width:auto;margin:0}
 #status{font-size:12px;color:#aab7c8;line-height:1.8;margin-top:9px}footer{text-align:center;color:#8191a5;padding:18px;font-size:11px}
-@media(max-width:370px){.grid{grid-template-columns:1fr}}
+@media(max-width:370px){.grid{grid-template-columns:1fr}.row{flex-direction:column}}
 </style></head><body>
-<header><h1>Toobit AI Trader</h1><div>تحلیل بازار و معاملات آزمایشی اسپات</div>
-<p>نسخه ۰٫۵ | فقط Paper Trading — بدون سفارش واقعی</p></header>
+<header><h1>Toobit AI Trader</h1><div>تحلیل بازار و شبیه‌ساز معاملات Futures</div>
+<p>نسخه ۰٫۶ | فقط Paper Trading — بدون سفارش واقعی</p></header>
 <main>
 <section class="card"><h2>حساب آزمایشی</h2><div class="stats">
 <div class="stat"><span>موجودی نقدی</span><b id="cash">1,000.00 USDT</b></div>
-<div class="stat"><span>ارزش کل حساب</span><b id="equity">1,000.00 USDT</b></div>
+<div class="stat"><span>ارزش حساب (نقد + مارجین + سود)</span><b id="equity">1,000.00 USDT</b></div>
 <div class="stat"><span>سود/زیان بسته‌شده</span><b id="realized">0.00 USDT</b></div>
-<div class="stat"><span>سود/زیان موقعیت‌های باز</span><b id="unrealized">0.00 USDT</b></div></div>
-<p class="muted">سرمایه مجازی: ۱۰۰۰ تتر | سقف هر خرید: ۱۰۰ تتر | حد ضرر آزمایشی: ۲٪ | کارمزد در این نسخه محاسبه نمی‌شود.</p>
-<div class="row"><button onclick="refreshAll()">تحلیل هر ۶ ارز</button><button class="secondary" id="auto" onclick="toggleAuto()">خودکار: خاموش</button></div><div id="status">برای شروع تحلیل دکمه را بزنید.</div></section>
-<section class="card"><h2>بازارها و سیگنال‌ها</h2><div class="grid" id="coins"></div>
-<p class="muted">قواعد آزمایشی: فقط کندل‌های بسته‌شده ۱۵ دقیقه‌ای، EMA 9/21 و RSI 14. خرید وقتی EMA9 بالاتر از EMA21 باشد و RSI بین ۵۰ تا ۷۰ قرار بگیرد؛ لازم نیست تقاطع تازه‌ای رخ دهد. خروج هنگام تقاطع نزولی، RSI بالای ۷۵ یا فعال‌شدن حد ضرر ۲٪. فقط کندل بسته‌شده بررسی می‌شود و هر کندل فقط یک‌بار پردازش می‌شود. این استراتژی ساده است، هوش مصنوعی آموزش‌دیده نیست و تضمین سود ندارد.</p></section>
-<section class="card"><h2>موقعیت‌های باز</h2><div id="positions" class="small">هنوز موقعیت بازی وجود ندارد.</div></section>
+<div class="stat"><span>سود/زیان باز</span><b id="unrealized">0.00 USDT</b></div></div>
+<div class="row"><button onclick="analyzeAll()">تحلیل بازارهای انتخابی</button><button class="secondary" id="auto" onclick="toggleAuto()">تحلیل خودکار: خاموش</button></div>
+<div class="row"><button class="danger" onclick="stopEntries()">قطع معاملات جدید</button><button class="danger" onclick="closeAll()">بستن همه موقعیت‌ها</button></div>
+<div id="entryState" class="small">ورود خودکار فعال است.</div><div id="status">برای شروع، بازارها را انتخاب کنید.</div></section>
+
+<section class="card"><h2>انتخاب بازار و سرمایه هر معامله</h2>
+<p class="muted">برای هر بازار جداگانه انتخاب کنید و مبلغ مارجین دلخواه را وارد کنید. سرمایه معامله اجباری یا ثابت نیست.</p>
+<div id="assetSettings"></div>
+<label>اهرم شبیه‌سازی (حداکثر ۳ برابر)
+<select id="leverage"><option value="1">۱x (پیشنهادی برای تست)</option><option value="2">۲x</option><option value="3">۳x</option></select></label>
+<label>مدت نگهداری هر موقعیت
+<input value="۶۰ دقیقه (حداکثر)" disabled></label>
+<label>حد سود (درصد تغییر قیمت، اختیاری)
+<input id="tp" type="number" min="0" max="100" step="0.1" placeholder="مثلاً ۱٫۵ — خالی = غیرفعال"></label>
+<label>حد ضرر (درصد تغییر قیمت، اختیاری)
+<input id="sl" type="number" min="0" max="100" step="0.1" placeholder="مثلاً ۱ — خالی = غیرفعال"></label>
+<p class="small">جهت معامله از سیگنال گرفته می‌شود: سیگنال صعودی = Long و سیگنال نزولی = Short. سیگنال مخالف، حد سود/ضرر یا پایان ۶۰ دقیقه موقعیت را می‌بندد.</p>
+</section>
+
+<section class="card"><h2>قیمت‌ها و سیگنال‌ها</h2><div class="grid" id="coins"></div>
+<p class="muted">قیمت مبنا در این نسخه قیمت Spot است و قرارداد/دفتر سفارش Futures واقعی دریافت نمی‌شود؛ Long و Short فقط شبیه‌سازی‌اند. کارمزد و Funding نیز فرضی و تخمینی‌اند. قواعد آزمایشی: کندل بسته‌شده ۱۵ دقیقه‌ای، EMA 9/21 و RSI 14. این سیستم هوش مصنوعی آموزش‌دیده نیست و سود تضمین نمی‌کند. PAXG و XAUT در صورت پشتیبانی نماد توسط API قیمت می‌گیرند. مس فعلاً فقط دیده‌بانی است.</p></section>
+<section class="card"><h2>موقعیت‌های باز Futures (آزمایشی)</h2><div id="positions" class="small">هنوز موقعیت بازی وجود ندارد.</div></section>
 <section class="card"><h2>تاریخچه معاملات</h2><div id="history" class="small">هنوز معامله‌ای ثبت نشده است.</div>
 <div class="row"><button class="secondary" onclick="exportData()">خروجی تاریخچه</button><button class="danger" onclick="resetPaper()">بازنشانی حساب</button></div></section>
-</main><footer>آموزشی و آزمایشی؛ هیچ سفارش واقعی ارسال نمی‌شود.</footer>
+</main><footer>شبیه‌ساز آموزشی؛ قیمت Spot به‌عنوان قیمت مبنا استفاده می‌شود و تمام معاملات مجازی‌اند. اهرم می‌تواند زیان را سریع‌تر افزایش دهد.</footer>
 <script>
-const SYMBOLS=["BTCUSDT","ETHUSDT","BNBUSDT","SOLUSDT","XRPUSDT","DOGEUSDT"];
-const NAME={BTCUSDT:"BTC",ETHUSDT:"ETH",BNBUSDT:"BNB",SOLUSDT:"SOL",XRPUSDT:"XRP",DOGEUSDT:"DOGE"};
-const MAX_TRADE=100,STOP=0.02,START=1000;
-let market={},timer=null,busy=false;
-function load(){try{let p=JSON.parse(localStorage.getItem("paper03"));if(p&&typeof p.cash==="number"&&p.positions&&Array.isArray(p.history))return p}catch(e){}return{cash:START,realized:0,positions:{},history:[]}}
+const ASSETS=[
+ {s:"BTCUSDT",n:"BTC",def:true,amount:100},{s:"ETHUSDT",n:"ETH",def:true,amount:100},
+ {s:"BNBUSDT",n:"BNB",def:true,amount:100},{s:"SOLUSDT",n:"SOL",def:true,amount:100},
+ {s:"XRPUSDT",n:"XRP",def:true,amount:100},{s:"DOGEUSDT",n:"DOGE",def:true,amount:100},
+ {s:"PAXGUSDT",n:"PAXG (طلا)",def:false,amount:100},{s:"XAUTUSDT",n:"XAUT (طلا)",def:false,amount:100}
+];
+const NAME=Object.fromEntries(ASSETS.map(x=>[x.s,x.n]));
+const START=1000,MAX_LEV=3,FEE=.0005,FUNDING_8H=.0001,MAINT=.005;
+let market={},timer=null,busy=false,allowEntries=true;
+function load(){try{let p=JSON.parse(localStorage.getItem("paper03"));if(p&&typeof p.cash==="number"&&p.history&&Array.isArray(p.history)){
+ let pos={};for(let [s,x] of Object.entries(p.positions||{})){pos[s]={symbol:s,side:"LONG",qty:x.qty,entry:x.entry,margin:x.cost||x.qty*x.entry,leverage:1,notional:x.qty*x.entry,openedAt:x.time||Date.now(),tp:0,sl:2,entryFee:0}}
+ return {cash:p.cash,realized:p.realized||0,positions:pos,history:p.history,lastProcessed:p.lastProcessed||{}}
+ }}catch(e){}return{cash:START,realized:0,positions:{},history:[],lastProcessed:{}}}
 let paper=load();
-// Migration for accounts created by v0.3: retain balances, positions and history.
-if(!paper.lastProcessed || typeof paper.lastProcessed!=="object") paper.lastProcessed={};
 const fmt=(n,d=2)=>Number(n||0).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
 function save(){localStorage.setItem("paper03",JSON.stringify(paper))}
-function makeCards(){document.getElementById("coins").innerHTML=SYMBOLS.map(s=>`<div class="coin"><div class="head"><span>${NAME[s]} / USDT</span><span id="sig-${s}" class="signal">در انتظار</span></div><div id="price-${s}" class="price">— USDT</div><div id="ind-${s}" class="small">در انتظار کندل</div></div>`).join("")}
+function selected(){return ASSETS.filter(a=>document.getElementById("sel-"+a.s)?.checked)}
+function amountFor(s){let v=Number(document.getElementById("amt-"+s)?.value);return Number.isFinite(v)&&v>0?v:0}
+function makeSettings(){document.getElementById("assetSettings").innerHTML=ASSETS.map(a=>`<div class="asset"><input type="checkbox" id="sel-${a.s}" ${a.def?"checked":""} onchange="renderCoins()"><div style="flex:1"><b>${a.n}</b><div class="small">${a.s}</div></div><div style="width:115px"><input id="amt-${a.s}" type="number" min="1" step="1" value="${a.amount}" aria-label="مارجین ${a.n}"></div></div>`).join("")+`<div class="asset"><input type="checkbox" disabled><div><b>مس (COPPER)</b><div class="small">فقط دیده‌بانی؛ نماد Spot تأیید نشده</div></div></div>`}
 function ema(a,n){let k=2/(n+1),v=a[0],o=[v];for(let i=1;i<a.length;i++){v=a[i]*k+v*(1-k);o.push(v)}return o}
 function rsi(a,n=14){if(a.length<=n)return 50;let g=0,l=0;for(let i=1;i<=n;i++){let d=a[i]-a[i-1];if(d>0)g+=d;else l-=d}g/=n;l/=n;for(let i=n+1;i<a.length;i++){let d=a[i]-a[i-1];g=(g*(n-1)+Math.max(d,0))/n;l=(l*(n-1)+Math.max(-d,0))/n}return l===0?100:100-100/(1+g/l)}
-function request(method,args,cb){return new Promise((resolve,reject)=>{if(!window.Android||!Android[method]){reject(Error("پل ارتباطی برنامه در دسترس نیست؛ APK جدید را نصب کنید."));return}window[cb]=txt=>{delete window[cb];try{let x=JSON.parse(txt);x.error?reject(Error(x.error)):resolve(x)}catch(e){reject(e)}};if(method==="getTicker")Android.getTicker(args[0],cb);else Android.getKlines(args[0],"15m",100,cb)})}
+function request(method,s,cb){return new Promise((resolve,reject)=>{if(!window.Android||!Android[method]){reject(Error("پل ارتباطی برنامه در دسترس نیست؛ APK جدید را نصب کنید."));return}window[cb]=txt=>{delete window[cb];try{let x=JSON.parse(txt);x.error?reject(Error(x.error)):resolve(x)}catch(e){reject(e)}};if(method==="getTicker")Android.getTicker(s,cb);else Android.getKlines(s,"15m",100,cb)})}
 async function refreshOne(s){
- let t=await request("getTicker",[s],"ticker_"+s);market[s]=market[s]||{};market[s].price=Number(t.price);
- let k=await request("getKlines",[s],"klines_"+s),a=k.candles.map(Number),times=(k.times||[]).map(Number);
- if(a.length<30)throw Error("کندل بسته‌شده کافی دریافت نشد");
- let e9=ema(a,9),e21=ema(a,21),i=a.length-1,r=rsi(a),candleId=String(times[i]||("fallback-"+i));
- let isNewCandle=paper.lastProcessed[s]!==candleId;
- let sig="HOLD",why="این کندل قبلاً بررسی شده است";
- if(isNewCandle){
-  let bullishCross=e9[i-1]<=e21[i-1]&&e9[i]>e21[i];
-  let bearishCross=e9[i-1]>=e21[i-1]&&e9[i]<e21[i];
-  if(bearishCross){sig="SELL";why="تقاطع نزولی EMA؛ سیگنال خروج آزمایشی"}
-  else if(r>75){sig="SELL";why="RSI بالاتر از ۷۵؛ سیگنال خروج آزمایشی"}
-  else if(e9[i]>e21[i]&&r>=50&&r<=70){sig="BUY";why="EMA9 بالاتر از EMA21 و RSI در محدوده ۵۰ تا ۷۰؛ سیگنال خرید آزمایشی"}
-  else if(e9[i]>e21[i]&&r<50){why=`روند کوتاه‌مدت صعودی است، اما RSI برابر ${fmt(r,1)} و کمتر از ۵۰ است`}
-  else if(e9[i]>e21[i]&&r>70){why=`روند کوتاه‌مدت صعودی است، اما RSI برابر ${fmt(r,1)} و بالاتر از ۷۰ است`}
-  else{why="EMA9 بالاتر از EMA21 نیست؛ شرط روند صعودی خرید برقرار نیست"}
-  paper.lastProcessed[s]=candleId;
-  save();
+ let t=await request("getTicker",s,"ticker_"+s),price=Number(t.price);if(!(price>0))throw Error("قیمت نامعتبر");
+ let k=await request("getKlines",s,"klines_"+s),a=k.candles.map(Number),times=(k.times||[]).map(Number);
+ if(a.length<30)throw Error("کندل کافی نیست");
+ let e9=ema(a,9),e21=ema(a,21),i=a.length-1,r=rsi(a),id=String(times[i]||i),fresh=paper.lastProcessed[s]!==id;
+ let sig="HOLD",why="شرایط ورود برقرار نیست";
+ if(fresh){
+  if(e9[i-1]>=e21[i-1]&&e9[i]<e21[i]){sig="SHORT";why="تقاطع نزولی EMA"}
+  else if(e9[i-1]<=e21[i-1]&&e9[i]>e21[i]){sig="LONG";why="تقاطع صعودی EMA"}
+  else if(e9[i]>e21[i]&&r>=50&&r<=70){sig="LONG";why="روند EMA صعودی و RSI مناسب"}
+  else if(e9[i]<e21[i]&&r<50){sig="SHORT";why="روند EMA نزولی و RSI ضعیف"}
+  paper.lastProcessed[s]=id;save()
  }
- market[s]={...market[s],signal:sig,rsi:r,ema9:e9[i],ema21:e21[i],why,candleTime:times[i]||null};
- if(paper.positions[s]){
-  let p=paper.positions[s];
-  if(market[s].price<=p.entry*(1-STOP)){sell(s,"حد ضرر ۲٪")}
-  else if(isNewCandle&&sig==="SELL"){sell(s,why)}
- }else if(isNewCandle&&sig==="BUY"){buy(s,Math.min(MAX_TRADE,paper.cash))}
+ market[s]={price,rsi:r,ema9:e9[i],ema21:e21[i],signal:sig,why};
+ managePosition(s,price,fresh?sig:null);
+ if(!paper.positions[s]&&allowEntries&&selected().some(a=>a.s===s)&&fresh&&(sig==="LONG"||sig==="SHORT"))openPosition(s,sig,price);
  renderCoin(s);renderPaper()
 }
-function renderCoin(s){let m=market[s];if(!m)return;document.getElementById("price-"+s).textContent=fmt(m.price,m.price<1?6:2)+" USDT";let el=document.getElementById("sig-"+s);el.textContent=m.signal==="BUY"?"خرید آزمایشی":m.signal==="SELL"?"خروج آزمایشی":"بدون سیگنال";el.className="signal "+(m.signal==="BUY"?"buy":m.signal==="SELL"?"sell":"");document.getElementById("ind-"+s).textContent=`RSI ${fmt(m.rsi,1)} | EMA9 ${fmt(m.ema9,4)} | EMA21 ${fmt(m.ema21,4)} | ${m.why}`}
-function buy(s,amount){if(amount<5||paper.cash<amount)return;let price=market[s].price,qty=amount/price;paper.cash-=amount;paper.positions[s]={qty,entry:price,cost:amount,time:Date.now()};paper.history.unshift({time:Date.now(),symbol:s,side:"خرید آزمایشی",price,amount,pnl:0,note:"سیگنال EMA/RSI"});save()}
-function sell(s,note){let p=paper.positions[s],price=market[s]?.price;if(!p||!price)return;let amount=p.qty*price,pnl=amount-p.cost;paper.cash+=amount;paper.realized+=pnl;delete paper.positions[s];paper.history.unshift({time:Date.now(),symbol:s,side:"فروش آزمایشی",price,amount,pnl,note});save()}
-function renderPaper(){let val=0,un=0,rows=[];for(let [s,p] of Object.entries(paper.positions)){let price=market[s]?.price||p.entry,v=p.qty*price,pnl=v-p.cost;val+=v;un+=pnl;rows.push(`<tr><td>${NAME[s]}</td><td class="ltr">${fmt(p.entry,4)}</td><td class="ltr">${fmt(price,4)}</td><td class="ltr ${pnl>=0?"good":"bad"}">${fmt(pnl)}</td></tr>`)}document.getElementById("cash").textContent=fmt(paper.cash)+" USDT";document.getElementById("equity").textContent=fmt(paper.cash+val)+" USDT";document.getElementById("realized").textContent=fmt(paper.realized)+" USDT";document.getElementById("unrealized").textContent=fmt(un)+" USDT";document.getElementById("positions").innerHTML=rows.length?`<table><tr><th>ارز</th><th>ورود</th><th>قیمت</th><th>سود/زیان</th></tr>${rows.join("")}</table>`:"هنوز موقعیت بازی وجود ندارد.";let h=paper.history.slice(0,25);document.getElementById("history").innerHTML=h.length?`<table><tr><th>زمان</th><th>ارز</th><th>عملیات</th><th>مبلغ</th><th>P/L</th></tr>${h.map(x=>`<tr><td>${new Date(x.time).toLocaleTimeString("fa-IR")}</td><td>${NAME[x.symbol]}</td><td>${x.side}</td><td class="ltr">${fmt(x.amount)}</td><td class="ltr ${x.pnl>=0?"good":"bad"}">${fmt(x.pnl)}</td></tr>`).join("")}</table>`:"هنوز معامله‌ای ثبت نشده است."}
-async function refreshAll(){if(busy)return;busy=true;let errors=[];document.getElementById("status").textContent="در حال دریافت قیمت و کندل و تحلیل ۶ بازار…";for(let s of SYMBOLS){try{await refreshOne(s)}catch(e){errors.push(NAME[s]+": "+e.message)}}renderPaper();document.getElementById("status").textContent=errors.length?"خطا در برخی بازارها: "+errors.join(" | "):"تحلیل هر شش بازار انجام شد — "+new Date().toLocaleTimeString("fa-IR");busy=false}
-function toggleAuto(){let b=document.getElementById("auto");if(timer){clearInterval(timer);timer=null;b.textContent="خودکار: خاموش"}else{refreshAll();timer=setInterval(refreshAll,60000);b.textContent="خودکار: روشن (۶۰ ثانیه)"}}
-function resetPaper(){if(!confirm("حساب و تاریخچه آزمایشی پاک شود و موجودی به ۱۰۰۰ تتر برگردد؟"))return;paper={cash:START,realized:0,positions:{},history:[]};save();renderPaper()}
-function exportData(){let blob=new Blob([JSON.stringify(paper,null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="paper-trading-history.json";a.click();URL.revokeObjectURL(u)}
-makeCards();renderPaper();
+function openPosition(s,side,price){
+ let margin=amountFor(s),lev=Math.min(MAX_LEV,Math.max(1,Number(document.getElementById("leverage").value)||1));
+ if(!margin||margin>paper.cash||paper.positions[s])return;
+ let notional=margin*lev,qty=notional/price,fee=notional*FEE;
+ if(margin+fee>paper.cash)return;
+ let tp=Math.max(0,Number(document.getElementById("tp").value)||0),sl=Math.max(0,Number(document.getElementById("sl").value)||0);
+ paper.cash-=margin+fee;
+ paper.positions[s]={symbol:s,side,qty,entry:price,margin,leverage:lev,notional,openedAt:Date.now(),tp,sl,entryFee:fee};
+ paper.history.unshift({time:Date.now(),symbol:s,side:side==="LONG"?"بازکردن Long":"بازکردن Short",price,amount:notional,pnl:-fee,note:"Paper Futures"});
+ save()
+}
+function pnlOf(p,price){return (p.side==="LONG"?1:-1)*(price-p.entry)*p.qty}
+function managePosition(s,price,signal){
+ let p=paper.positions[s];if(!p)return;
+ let pnl=pnlOf(p,price),age=Date.now()-p.openedAt,change=(p.side==="LONG"?1:-1)*(price/p.entry-1)*100;
+ let reason="";
+ if(age>=3600000)reason="پایان زمان نگهداری ۶۰ دقیقه";
+ else if(p.tp>0&&change>=p.tp)reason="حد سود";
+ else if(p.sl>0&&change<=-p.sl)reason="حد ضرر";
+ else if(pnl<=-(p.margin-p.notional*MAINT))reason="لیکوییدشدن تخمینی";
+ else if(signal&&((p.side==="LONG"&&signal==="SHORT")||(p.side==="SHORT"&&signal==="LONG")))reason="سیگنال مخالف";
+ if(reason)closePosition(s,price,reason)
+}
+function closePosition(s,price,reason){
+ let p=paper.positions[s];if(!p)return;
+ let gross=pnlOf(p,price),exitNotional=p.qty*price,fee=exitNotional*FEE;
+ let hours=Math.max(0,(Date.now()-p.openedAt)/3600000),funding=p.notional*FUNDING_8H*(hours/8);
+ let net=gross-p.entryFee-fee-funding,liquidated=reason.includes("لیکویید");
+ paper.cash+=liquidated?0:p.margin+gross-fee-funding;
+ paper.realized+=net;
+ paper.history.unshift({time:Date.now(),symbol:s,side:"بستن "+(p.side==="LONG"?"Long":"Short"),price,amount:exitNotional,pnl:net,note:reason+" | کارمزد و Funding تخمینی"});
+ delete paper.positions[s];save()
+}
+function renderCoin(s){let m=market[s];if(!m)return;let el=document.getElementById("coin-"+s);if(!el)return;el.querySelector(".price").textContent=fmt(m.price,m.price<1?6:3)+" USDT";let sig=el.querySelector(".signal");sig.textContent=m.signal==="LONG"?"Long":m.signal==="SHORT"?"Short":"انتظار";sig.className="signal "+(m.signal==="LONG"?"buy":m.signal==="SHORT"?"sell":"");el.querySelector(".small").textContent=`RSI ${fmt(m.rsi,1)} | ${m.why}`}
+function renderCoins(){let arr=selected();document.getElementById("coins").innerHTML=arr.map(a=>`<div class="coin" id="coin-${a.s}"><div class="head"><span>${a.n}/USDT</span><span class="signal">در انتظار</span></div><div class="price">— USDT</div><div class="small">آماده تحلیل</div></div>`).join("")||"هیچ بازاری انتخاب نشده است.";arr.forEach(a=>renderCoin(a.s))}
+function renderPaper(){
+ let used=0,un=0,rows=[];
+ for(let [s,p] of Object.entries(paper.positions)){let price=market[s]?.price||p.entry,pnl=pnlOf(p,price),fund=p.notional*FUNDING_8H*(Math.max(0,Date.now()-p.openedAt)/3600000/8),fee=price*p.qty*FEE;used+=p.margin;un+=pnl-p.entryFee-fee-fund;
+ rows.push(`<tr><td>${NAME[s]||s}</td><td>${p.side}</td><td>${p.leverage}x</td><td class="ltr">${fmt(p.entry,4)}</td><td class="ltr">${fmt(price,4)}</td><td class="ltr">${fmt(pnl-p.entryFee-fee-fund)}</td><td>${Math.max(0,60-Math.floor((Date.now()-p.openedAt)/60000))} دقیقه</td><td><button class="danger" onclick="manualClose('${s}')">بستن</button></td></tr>`)}
+ document.getElementById("cash").textContent=fmt(paper.cash)+" USDT";document.getElementById("equity").textContent=fmt(paper.cash+used+un)+" USDT";document.getElementById("realized").textContent=fmt(paper.realized)+" USDT";document.getElementById("unrealized").textContent=fmt(un)+" USDT";
+ document.getElementById("positions").innerHTML=rows.length?`<table><tr><th>بازار</th><th>جهت</th><th>اهرم</th><th>ورود</th><th>قیمت</th><th>P/L</th><th>زمان باقی</th><th>عملیات</th></tr>${rows.join("")}</table>`:"هنوز موقعیت بازی وجود ندارد.";
+ let h=paper.history.slice(0,30);document.getElementById("history").innerHTML=h.length?`<table><tr><th>زمان</th><th>بازار</th><th>عملیات</th><th>ارزش</th><th>P/L</th><th>توضیح</th></tr>${h.map(x=>`<tr><td>${new Date(x.time).toLocaleTimeString("fa-IR")}</td><td>${NAME[x.symbol]||x.symbol}</td><td>${x.side}</td><td class="ltr">${fmt(x.amount)}</td><td class="ltr ${x.pnl>=0?"good":"bad"}">${fmt(x.pnl)}</td><td>${x.note||""}</td></tr>`).join("")}</table>`:"هنوز معامله‌ای ثبت نشده است.";
+ document.getElementById("entryState").textContent=allowEntries?"ورود خودکار فعال است.":"ورود معاملات جدید متوقف است؛ موقعیت‌های باز مدیریت می‌شوند."
+}
+function manualClose(s){let price=market[s]?.price||paper.positions[s]?.entry;closePosition(s,price,"بستن دستی");renderPaper()}
+function closeAll(){for(let s of Object.keys(paper.positions)){let price=market[s]?.price||paper.positions[s].entry;closePosition(s,price,"بستن همه موقعیت‌ها")}renderPaper()}
+function stopEntries(){allowEntries=false;renderPaper()}
+async function analyzeAll(){if(busy)return;let chosen=selected(),arr=[...chosen,...Object.keys(paper.positions).filter(s=>!chosen.some(a=>a.s===s)).map(s=>({s,n:NAME[s]||s}))];if(!arr.length){document.getElementById("status").textContent="ابتدا حداقل یک بازار انتخاب کنید.";return}busy=true;document.getElementById("status").textContent="در حال دریافت قیمت و کندل بازارهای انتخابی…";let errors=[];for(let a of arr){try{await refreshOne(a.s)}catch(e){errors.push(a.n+": "+e.message)}}renderPaper();document.getElementById("status").textContent=errors.length?"برخی بازارها در دسترس نبودند: "+errors.join(" | "):"تحلیل بازارهای انتخابی انجام شد — "+new Date().toLocaleTimeString("fa-IR");busy=false}
+function toggleAuto(){let b=document.getElementById("auto");if(timer){clearInterval(timer);timer=null;b.textContent="تحلیل خودکار: خاموش"}else{analyzeAll();timer=setInterval(analyzeAll,60000);b.textContent="تحلیل خودکار: روشن (۶۰ ثانیه)"}}
+function resetPaper(){if(!confirm("حساب و تاریخچه پاک و موجودی به ۱۰۰۰ تتر برگردانده شود؟"))return;paper={cash:START,realized:0,positions:{},history:[],lastProcessed:{}};allowEntries=true;save();renderPaper()}
+function exportData(){let blob=new Blob([JSON.stringify(paper,null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="paper-futures-history.json";a.click();URL.revokeObjectURL(u)}
+makeSettings();renderCoins();renderPaper();
 </script></body></html>
