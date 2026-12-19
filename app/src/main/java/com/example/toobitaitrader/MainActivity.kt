@@ -92,7 +92,7 @@ class MainActivity : Activity() {
     }
 
     private fun validSymbol(s: String) =
-        s.matches(Regex("^(BTC|ETH|BNB|SOL|XRP|DOGE)USDT$"))
+        s.matches(Regex("^(BTC|ETH|BNB|SOL|XRP|DOGE|PAXG|XAUT)USDT$"))
 
     private fun httpGet(address: String): String {
         val c = (URL(address).openConnection() as HttpURLConnection).apply {
